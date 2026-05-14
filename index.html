@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TechAssist AI</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+<style>
+:root {
+  --navy: #0B1728;
+  --navy2: #152236;
+  --navy3: #1E3050;
+  --teal: #00C896;
+  --teal2: #00A87C;
+  --slate: #8FA3BC;
+  --slate2: #B8CCDE;
+  --white: #F0F6FF;
+  --card: rgba(255,255,255,0.04);
+  --card2: rgba(255,255,255,0.08);
+  --border: rgba(255,255,255,0.08);
+  --danger: #FF5757;
+  --amber: #FFA940;
+  --blue: #4E9FFF;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--navy);
+  color: var(--white);
+  min-height: 100vh;
+  max-width: 430px;
+  margin: 0 auto;
+  overflow-x: hidden;
+}
+.screen { display: none; flex-direction: column; min-height: 100vh; padding-bottom: 75px; }
+.screen.active { display: flex; }
+
+/* TOPBAR */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 50px 20px 16px;
+  background: linear-gradient(180deg, var(--navy2) 80%, transparent 100%);
+  position: sticky; top: 0; z-index: 10;
+}
+.logo-wrap { display: flex; align-items: center; gap: 10px; }
+.logo-dot { width: 36px; height: 36px; border-radius: 10px; background: var(--teal); display: flex; align-items: center; justify-content: center; }
+.logo-dot i { font-size: 20px; color: var(--navy); }
+.logo-name { font-size: 17px; font-weight: 600; }
+.logo-sub { font-size: 11px; color: var(--slate); }
+.topbar-btn { width: 36px; height: 36px; border-radius: 10px; background: var(--card2); border: 0.5px solid var(--border); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.topbar-btn i { font-size: 18px; color: var(--slate); }
+
+/* BOTTOM NAV */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 430px;
+  background: var(--navy2);
+  border-top: 0.5px solid var(--border);
+  display: flex; align-items: center; justify-content: space-around;
+  padding: 10px 0 20px; z-index: 100;
+}
+.nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 16px; border-radius: 10px; }
+.nav-item i { font-size: 22px; color: var(--slate); transition: color .2s; }
+.nav-item span { font-size: 10px; color: var(--slate); font-weight: 500; }
+.nav-item.active i, .nav-item.active span { color: var(--teal); }
+
+/* CARDS */
+.section { padding: 0 20px 20px; }
+.section-title { font-size: 12px; font-weight: 600; color: var(--slate); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 12px; }
+.card {
+  background: var(--card2);
+  border: 0.5px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: border-color .2s, background .2s;
+}
+.card:hover { border-color: rgba(0,200,150,.3); background: rgba(0,200,150,.04); }
+.card-row { display: flex; align-items: center; gap: 12px; }
+.card-icon { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.card-icon.teal { background: rgba(0,200,150,.15); }
+.card-icon.blue { background: rgba(78,159,255,.15); }
+.card-icon.amber { background: rgba(255,169,64,.15); }
+.card-icon.danger { background: rgba(255,87,87,.15); }
+.card-icon.teal i { color: var(--teal); font-size: 20px; }
+.card-icon.blue i { color: var(--blue); font-size: 20px; }
+.card-icon.amber i { color: var(--amber); font-size: 20px; }
+.card-icon.danger i { color: var(--danger); font-size: 20px; }
+.card-title { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+.card-desc { font-size: 12px; color: var(--slate); line-height: 1.4; }
+.card-arrow { margin-left: auto; color: var(--slate); font-size: 18px; flex-shrink: 0; }
+
+/* HERO BANNER */
+.hero {
+  margin: 0 20px 20px;
+  background: linear-gradient(135deg, var(--teal2) 0%, #006B50 100%);
+  border-radius: 20px;
+  padding: 22px 20px;
+  position: relative;
+  overflow: hidden;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  right: -20px; top: -20px;
+  width: 120px; height: 120px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.08);
+}
+.hero-label { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.7); margin-bottom: 6px; }
+.hero-title { font-size: 20px; font-weight: 600; color: #fff; margin-bottom: 4px; }
+.hero-sub { font-size: 13px; color: rgba(255,255,255,.75); }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  margin-top: 14px;
+  background: rgba(255,255,255,.15);
+  border-radius: 20px; padding: 5px 12px;
+  font-size: 12px; color: #fff; font-weight: 500;
+}
+
+/* STATS ROW */
+.stats-row { display: flex; gap: 10px; padding: 0 20px 20px; }
+.stat-card { flex: 1; background: var(--card2); border: 0.5px solid var(--border); border-radius: 14px; padding: 14px 12px; text-align: center; }
+.stat-num { font-size: 22px; font-weight: 600; color: var(--teal); }
+.stat-label { font-size: 11px; color: var(--slate); margin-top: 2px; }
+
+/* BADGE */
+.badge { display: inline-block; font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px; }
+.badge.green { background: rgba(0,200,150,.15); color: var(--teal); }
+.badge.blue { background: rgba(78,159,255,.15); color: var(--blue); }
+.badge.amber { background: rgba(255,169,64,.15); color: var(--amber); }
+.badge.red { background: rgba(255,87,87,.15); color: var(--danger); }
+
+/* CHAT SCREEN */
+.chat-topbar {
+  display: flex; align-items: center; gap: 12px;
+  padding: 50px 20px 14px;
+  background: var(--navy2);
+  border-bottom: 0.5px solid var(--border);
+  position: sticky; top: 0; z-index: 10;
+}
+.chat-avatar { width: 38px; height: 38px; border-radius: 12px; background: var(--teal); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.chat-avatar i { font-size: 20px; color: var(--navy); }
+.chat-meta { flex: 1; }
+.chat-name { font-size: 15px; font-weight: 600; }
+.chat-status { font-size: 11px; color: var(--teal); display: flex; align-items: center; gap: 4px; }
+.chat-status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--teal); display: inline-block; }
+.messages-wrap { flex: 1; overflow-y: auto; padding: 16px 16px 8px; display: flex; flex-direction: column; gap: 10px; }
+.msg { max-width: 82%; display: flex; flex-direction: column; gap: 3px; }
+.msg.user { align-self: flex-end; align-items: flex-end; }
+.msg.bot { align-self: flex-start; }
+.bubble { padding: 10px 14px; border-radius: 16px; font-size: 13px; line-height: 1.6; }
+.msg.user .bubble { background: var(--teal); color: var(--navy); border-radius: 16px 16px 4px 16px; font-weight: 500; }
+.msg.bot .bubble { background: var(--card2); border: 0.5px solid var(--border); border-radius: 16px 16px 16px 4px; }
+.msg-time { font-size: 10px; color: var(--slate); }
+.quick-chips { display: flex; gap: 8px; overflow-x: auto; padding: 10px 16px; scrollbar-width: none; }
+.quick-chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex-shrink: 0; padding: 7px 14px;
+  background: var(--card2); border: 0.5px solid var(--border);
+  border-radius: 20px; font-size: 12px; color: var(--slate2);
+  cursor: pointer; white-space: nowrap; transition: all .2s;
+}
+.chip:hover { border-color: var(--teal); color: var(--teal); }
+.input-wrap {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 16px 24px;
+  background: var(--navy2);
+  border-top: 0.5px solid var(--border);
+}
+.chat-input {
+  flex: 1; background: var(--card2); border: 0.5px solid var(--border);
+  border-radius: 14px; padding: 10px 14px;
+  font-size: 13px; color: var(--white); font-family: 'DM Sans', sans-serif;
+  outline: none; resize: none; height: 42px;
+}
+.chat-input::placeholder { color: var(--slate); }
+.chat-input:focus { border-color: rgba(0,200,150,.4); }
+.send-btn {
+  width: 42px; height: 42px; border-radius: 13px;
+  background: var(--teal); border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; transition: background .2s;
+}
+.send-btn:hover { background: var(--teal2); }
+.send-btn:disabled { background: var(--navy3); cursor: not-allowed; }
+.send-btn i { font-size: 18px; color: var(--navy); }
+.typing-bubble { display: flex; gap: 4px; align-items: center; padding: 12px 16px; }
+.tdot { width: 6px; height: 6px; border-radius: 50%; background: var(--slate); animation: tdot .9s infinite; }
+.tdot:nth-child(2) { animation-delay: .2s; }
+.tdot:nth-child(3) { animation-delay: .4s; }
+@keyframes tdot { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-5px)} }
+
+/* GUIDES SCREEN */
+.guide-card {
+  background: var(--card2); border: 0.5px solid var(--border);
+  border-radius: 16px; margin: 0 20px 10px; padding: 16px;
+}
+.guide-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.guide-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+.guide-title { font-size: 14px; font-weight: 600; }
+.guide-steps { padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.step { display: flex; gap: 10px; align-items: flex-start; }
+.step-num { width: 20px; height: 20px; border-radius: 6px; background: rgba(0,200,150,.15); color: var(--teal); font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+.step-text { font-size: 13px; color: var(--slate2); line-height: 1.5; }
+
+/* TICKET SCREEN */
+.ticket-form { padding: 0 20px; }
+.field { margin-bottom: 14px; }
+.field label { font-size: 12px; font-weight: 600; color: var(--slate); letter-spacing: .05em; text-transform: uppercase; display: block; margin-bottom: 6px; }
+.field input, .field select, .field textarea {
+  width: 100%; background: var(--card2);
+  border: 0.5px solid var(--border);
+  border-radius: 12px; padding: 11px 14px;
+  font-size: 13px; color: var(--white);
+  font-family: 'DM Sans', sans-serif;
+  outline: none;
+}
+.field input::placeholder, .field textarea::placeholder { color: var(--slate); }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: rgba(0,200,150,.4); }
+.field select { appearance: none; cursor: pointer; }
+.field select option { background: var(--navy2); color: var(--white); }
+.field textarea { resize: none; height: 100px; }
+.submit-btn {
+  width: 100%; padding: 14px;
+  background: var(--teal); border: none;
+  border-radius: 14px; font-size: 15px;
+  font-weight: 600; color: var(--navy);
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer; transition: background .2s;
+  margin-top: 4px;
+}
+.submit-btn:hover { background: var(--teal2); }
+
+/* TICKET LIST */
+.ticket-item {
+  background: var(--card2); border: 0.5px solid var(--border);
+  border-radius: 14px; padding: 14px 16px;
+  margin: 0 20px 10px; cursor: pointer;
+}
+.ticket-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.ticket-id { font-size: 11px; color: var(--slate); font-family: 'DM Mono', monospace; }
+.ticket-title { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+.ticket-sub { font-size: 12px; color: var(--slate); }
+
+/* PROFILE SCREEN */
+.profile-hero {
+  background: linear-gradient(135deg, var(--navy3) 0%, var(--navy2) 100%);
+  padding: 50px 20px 24px; text-align: center;
+  border-bottom: 0.5px solid var(--border);
+}
+.profile-avatar {
+  width: 72px; height: 72px; border-radius: 20px;
+  background: var(--teal); margin: 0 auto 12px;
+  display: flex; align-items: center; justify-content: center;
+}
+.profile-avatar i { font-size: 36px; color: var(--navy); }
+.profile-name { font-size: 20px; font-weight: 600; }
+.profile-email { font-size: 13px; color: var(--slate); margin-top: 3px; }
+.plan-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  margin-top: 12px; background: rgba(0,200,150,.15);
+  border: 0.5px solid rgba(0,200,150,.3);
+  border-radius: 20px; padding: 5px 14px;
+  font-size: 12px; color: var(--teal); font-weight: 600;
+}
+.menu-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 15px 20px; border-bottom: 0.5px solid var(--border);
+  cursor: pointer;
+}
+.menu-item i { font-size: 20px; color: var(--slate); width: 24px; }
+.menu-item-text { flex: 1; font-size: 14px; font-weight: 500; }
+.menu-item-arrow { font-size: 18px; color: var(--slate); }
+
+/* SUCCESS TOAST */
+.toast {
+  position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--teal); color: var(--navy);
+  padding: 12px 22px; border-radius: 30px;
+  font-size: 13px; font-weight: 600;
+  opacity: 0; transition: all .3s; z-index: 200;
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* WELCOME EMPTY */
+.empty-state { text-align: center; padding: 40px 24px; }
+.empty-icon { width: 64px; height: 64px; border-radius: 20px; background: rgba(0,200,150,.1); margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; }
+.empty-icon i { font-size: 32px; color: var(--teal); }
+.empty-title { font-size: 17px; font-weight: 600; margin-bottom: 6px; }
+.empty-sub { font-size: 13px; color: var(--slate); line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<!-- ===== HOME SCREEN ===== -->
+<div class="screen active" id="screen-home">
+  <div class="topbar">
+    <div class="logo-wrap">
+      <div class="logo-dot"><i class="ti ti-robot"></i></div>
+      <div>
+        <div class="logo-name">TechAssist AI</div>
+        <div class="logo-sub">WhatsApp & Telegram Expert</div>
+      </div>
+    </div>
+    <div class="topbar-btn"><i class="ti ti-bell"></i></div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-label">AI-Powered Support</div>
+    <div class="hero-title">Fix Your Issues Instantly</div>
+    <div class="hero-sub">Expert solutions for WhatsApp & Telegram problems — available 24/7</div>
+    <div class="hero-badge"><i class="ti ti-sparkles" style="font-size:13px"></i> Always online</div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-num">12K+</div>
+      <div class="stat-label">Issues Solved</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">98%</div>
+      <div class="stat-label">Success Rate</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">&lt;2m</div>
+      <div class="stat-label">Avg Response</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Telegram Issues</div>
+    <div class="card" onclick="openChat('I cannot connect to Telegram. It keeps showing connecting...')">
+      <div class="card-row">
+        <div class="card-icon teal"><i class="ti ti-wifi-off"></i></div>
+        <div>
+          <div class="card-title">Connecting Issue</div>
+          <div class="card-desc">App stuck on connecting or not loading</div>
+        </div>
+        <i class="ti ti-chevron-right card-arrow"></i>
+      </div>
+    </div>
+    <div class="card" onclick="openChat('I am being charged SMS fees when logging into Telegram')">
+      <div class="card-row">
+        <div class="card-icon amber"><i class="ti ti-receipt"></i></div>
+        <div>
+          <div class="card-title">SMS Fee Error</div>
+          <div class="card-desc">Being charged money for login SMS</div>
+        </div>
+        <i class="ti ti-chevron-right card-arrow"></i>
+      </div>
+    </div>
+    <div class="card" onclick="openChat('I am not receiving the OTP verification code on Telegram')">
+      <div class="card-row">
+        <div class="card-icon blue"><i class="ti ti-message-code"></i></div>
+        <div>
+          <div class="card-title">OTP Not Received</div>
+          <div class="card-desc">Verification code not arriving</div>
+        </div>
+        <i class="ti ti-chevron-right card-arrow"></i>
+      </div>
+    </div>
+    <div class="card" onclick="openChat('My Telegram account has been banned. How can I recover it?')">
+      <div class="card-row">
+        <div class="card-icon danger"><i class="ti ti-ban"></i></div>
+        <div>
+          <div class="card-title">Account Banned</div>
+          <div class="card-desc">Account suspended or restricted</div>
+        </div>
+        <i class="ti ti-chevron-right card-arrow"></i>
+      </div>
+    </div>
+    <div class="card" onclick="openChat('I need help setting up a proxy on Telegram')">
+      <div class="card-row">
+        <div class="card-icon teal"><i class="ti ti-shield-lock"></i></div>
+        <div>
+          <div class="card-title">Proxy Setup</div>
+          <div class="card-desc">Configure proxy for restricted regions</div>
+        </div>
+        <i class="ti ti-chevron-right card-arrow"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">WhatsApp Issues</div>
+    <div class="card" onclick="openChat('I cannot login to WhatsApp. What should I do?')">
+      <div class="card-row">
+        <div class="card-icon blue"><i class="ti ti-login"></i></div>
+        <div>
+          <div class="card-title">Login Problem</div>
+          <div class="card-desc">Cannot sign in to WhatsApp</div>
+        </div>
+        <i class="ti ti-chevron-right card-arrow"></i>
+      </div>
+    </div>
+    <div class="card" onclick="openChat('My WhatsApp account has been banned. How do I get it back?')">
+      <div class="card-row">
+        <div class="card-icon danger"><i class="ti ti-ban"></i></div>
+        <div>
+          <div class="card-title">Account Banned</div>
+          <div class="card-desc">WhatsApp account suspended</div>
+        </div>
+        <i class="ti ti-chevron-right card-arrow"></i>
+      </div>
+    </div>
+    <div class="card" onclick="openChat('WhatsApp verification code is not coming to my number')">
+      <div class="card-row">
+        <div class="card-icon amber"><i class="ti ti-device-mobile-check"></i></div>
+        <div>
+          <div class="card-title">Verification Issue</div>
+          <div class="card-desc">Code not received on phone</div>
+        </div>
+        <i class="ti ti-chevron-right card-arrow"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CHAT SCREEN ===== -->
+<div class="screen" id="screen-chat">
+  <div class="chat-topbar">
+    <div class="chat-avatar"><i class="ti ti-robot"></i></div>
+    <div class="chat-meta">
+      <div class="chat-name">TechAssist AI</div>
+      <div class="chat-status">Always online</div>
+    </div>
+    <div class="topbar-btn" onclick="clearChat()"><i class="ti ti-trash"></i></div>
+  </div>
+  <div class="messages-wrap" id="messages">
+    <div class="empty-state" id="chat-empty">
+      <div class="empty-icon"><i class="ti ti-message-chatbot"></i></div>
+      <div class="empty-title">How can I help you?</div>
+      <div class="empty-sub">Describe your WhatsApp or Telegram problem and I will solve it instantly.</div>
+    </div>
+  </div>
+  <div class="quick-chips" id="chips">
+    <div class="chip" onclick="sendChip('Telegram connecting issue')">Telegram connect</div>
+    <div class="chip" onclick="sendChip('WhatsApp account banned')">WA banned</div>
+    <div class="chip" onclick="sendChip('OTP not received')">OTP issue</div>
+    <div class="chip" onclick="sendChip('SMS fee error on Telegram')">SMS fee error</div>
+    <div class="chip" onclick="sendChip('How to set up Telegram proxy?')">Proxy setup</div>
+    <div class="chip" onclick="sendChip('WhatsApp login problem')">WA login</div>
+  </div>
+  <div class="input-wrap">
+    <textarea class="chat-input" id="chatInput" placeholder="Type your problem..." rows="1"
+      onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"></textarea>
+    <button class="send-btn" id="sendBtn" onclick="sendMessage()"><i class="ti ti-send"></i></button>
+  </div>
+</div>
+
+<!-- ===== GUIDES SCREEN ===== -->
+<div class="screen" id="screen-guides">
+  <div class="topbar">
+    <div class="logo-wrap">
+      <div><div class="logo-name">Fix Guides</div><div class="logo-sub">Step-by-step solutions</div></div>
+    </div>
+    <div class="topbar-btn"><i class="ti ti-search"></i></div>
+  </div>
+  <div class="section"><div class="section-title">Telegram</div></div>
+
+  <div class="guide-card">
+    <div class="guide-header">
+      <div class="guide-icon teal" style="background:rgba(0,200,150,.15)"><i class="ti ti-wifi-off" style="font-size:20px;color:var(--teal)"></i></div>
+      <div><div class="guide-title">Fix Connecting Issue</div><span class="badge green">Easy</span></div>
+    </div>
+    <ul class="guide-steps">
+      <li class="step"><div class="step-num">1</div><div class="step-text">Close Telegram completely and reopen it</div></li>
+      <li class="step"><div class="step-num">2</div><div class="step-text">Turn airplane mode ON for 10 seconds, then OFF</div></li>
+      <li class="step"><div class="step-num">3</div><div class="step-text">Go to Settings → Data & Storage → Use Proxy → Enable proxy</div></li>
+      <li class="step"><div class="step-num">4</div><div class="step-text">Try switching between Wi-Fi and mobile data</div></li>
+      <li class="step"><div class="step-num">5</div><div class="step-text">If still failing, clear app cache from phone settings</div></li>
+    </ul>
+  </div>
+
+  <div class="guide-card">
+    <div class="guide-header">
+      <div class="guide-icon" style="background:rgba(255,87,87,.15)"><i class="ti ti-ban" style="font-size:20px;color:var(--danger)"></i></div>
+      <div><div class="guide-title">Telegram Account Banned</div><span class="badge red">Important</span></div>
+    </div>
+    <ul class="guide-steps">
+      <li class="step"><div class="step-num">1</div><div class="step-text">Open Telegram and note the exact ban message</div></li>
+      <li class="step"><div class="step-num">2</div><div class="step-text">Visit telegram.org/support and submit an appeal</div></li>
+      <li class="step"><div class="step-num">3</div><div class="step-text">In the appeal: explain your case, mention you did not spam</div></li>
+      <li class="step"><div class="step-num">4</div><div class="step-text">Wait 24–72 hours for Telegram team response</div></li>
+      <li class="step"><div class="step-num">5</div><div class="step-text">If no reply, submit again after 3 days</div></li>
+    </ul>
+  </div>
+
+  <div class="guide-card">
+    <div class="guide-header">
+      <div class="guide-icon" style="background:rgba(78,159,255,.15)"><i class="ti ti-message-code" style="font-size:20px;color:var(--blue)"></i></div>
+      <div><div class="guide-title">OTP Not Received</div><span class="badge blue">Common</span></div>
+    </div>
+    <ul class="guide-steps">
+      <li class="step"><div class="step-num">1</div><div class="step-text">Wait 60 seconds — OTP can be delayed</div></li>
+      <li class="step"><div class="step-num">2</div><div class="step-text">Check if your number has SMS blocked by carrier</div></li>
+      <li class="step"><div class="step-num">3</div><div class="step-text">Choose "Call me instead" option for voice OTP</div></li>
+      <li class="step"><div class="step-num">4</div><div class="step-text">Try with a different SIM card</div></li>
+      <li class="step"><div class="step-num">5</div><div class="step-text">Contact your mobile carrier to whitelist Telegram SMS</div></li>
+    </ul>
+  </div>
+
+  <div class="section" style="margin-top:10px"><div class="section-title">WhatsApp</div></div>
+
+  <div class="guide-card">
+    <div class="guide-header">
+      <div class="guide-icon" style="background:rgba(255,87,87,.15)"><i class="ti ti-ban" style="font-size:20px;color:var(--danger)"></i></div>
+      <div><div class="guide-title">WhatsApp Account Banned</div><span class="badge red">Important</span></div>
+    </div>
+    <ul class="guide-steps">
+      <li class="step"><div class="step-num">1</div><div class="step-text">Open WhatsApp — you will see "Your account has been banned" message</div></li>
+      <li class="step"><div class="step-num">2</div><div class="step-text">Tap "Request a review" button on that screen</div></li>
+      <li class="step"><div class="step-num">3</div><div class="step-text">Fill in the review form honestly explaining your situation</div></li>
+      <li class="step"><div class="step-num">4</div><div class="step-text">Wait 24 hours for WhatsApp team to respond</div></li>
+      <li class="step"><div class="step-num">5</div><div class="step-text">Do NOT use third-party WhatsApp apps (GBWhatsApp etc.)</div></li>
+    </ul>
+  </div>
+
+  <div class="guide-card" style="margin-bottom:20px">
+    <div class="guide-header">
+      <div class="guide-icon" style="background:rgba(255,169,64,.15)"><i class="ti ti-device-mobile-check" style="font-size:20px;color:var(--amber)"></i></div>
+      <div><div class="guide-title">WhatsApp Verification</div><span class="badge amber">Common</span></div>
+    </div>
+    <ul class="guide-steps">
+      <li class="step"><div class="step-num">1</div><div class="step-text">Make sure your phone number can receive SMS</div></li>
+      <li class="step"><div class="step-num">2</div><div class="step-text">Wait 1 minute then request code again</div></li>
+      <li class="step"><div class="step-num">3</div><div class="step-text">Select "Call me" option for voice verification</div></li>
+      <li class="step"><div class="step-num">4</div><div class="step-text">Check if number is in international format (+92XXXXXXXXXX)</div></li>
+      <li class="step"><div class="step-num">5</div><div class="step-text">Uninstall and reinstall WhatsApp then try again</div></li>
+    </ul>
+  </div>
+</div>
+
+<!-- ===== TICKET SCREEN ===== -->
+<div class="screen" id="screen-ticket">
+  <div class="topbar">
+    <div class="logo-wrap">
+      <div><div class="logo-name">Support Ticket</div><div class="logo-sub">Submit your issue</div></div>
+    </div>
+    <div class="topbar-btn" onclick="showTickets()"><i class="ti ti-list"></i></div>
+  </div>
+
+  <div id="ticket-form-view">
+    <div class="ticket-form">
+      <div class="field">
+        <label>Your Name</label>
+        <input type="text" id="t-name" placeholder="Enter your full name"/>
+      </div>
+      <div class="field">
+        <label>Phone / Email</label>
+        <input type="text" id="t-contact" placeholder="Your contact info"/>
+      </div>
+      <div class="field">
+        <label>Platform</label>
+        <select id="t-platform">
+          <option value="">Select platform</option>
+          <option>Telegram</option>
+          <option>WhatsApp</option>
+          <option>Both</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Issue Type</label>
+        <select id="t-type">
+          <option value="">Select issue type</option>
+          <option>Connecting Issue</option>
+          <option>Account Banned</option>
+          <option>OTP Not Received</option>
+          <option>SMS Fee Error</option>
+          <option>Login Problem</option>
+          <option>Proxy Setup</option>
+          <option>Verification Issue</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Priority</label>
+        <select id="t-priority">
+          <option>Normal</option>
+          <option>High</option>
+          <option>Urgent</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Describe Your Problem</label>
+        <textarea id="t-desc" placeholder="Explain your issue in detail..."></textarea>
+      </div>
+      <button class="submit-btn" onclick="submitTicket()">Submit Ticket</button>
+    </div>
+  </div>
+
+  <div id="ticket-list-view" style="display:none">
+    <div style="padding:0 20px 12px;display:flex;align-items:center;justify-content:space-between">
+      <div style="font-size:14px;font-weight:600">My Tickets</div>
+      <div style="font-size:13px;color:var(--teal);cursor:pointer" onclick="showForm()">+ New Ticket</div>
+    </div>
+    <div id="ticket-list"></div>
+    <div id="no-tickets" style="display:none" class="empty-state">
+      <div class="empty-icon"><i class="ti ti-ticket"></i></div>
+      <div class="empty-title">No tickets yet</div>
+      <div class="empty-sub">Submit your first support ticket and our team will help you.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PROFILE SCREEN ===== -->
+<div class="screen" id="screen-profile">
+  <div class="profile-hero">
+    <div class="profile-avatar"><i class="ti ti-user"></i></div>
+    <div class="profile-name">My Account</div>
+    <div class="profile-email">techassist.user@gmail.com</div>
+    <div class="plan-chip"><i class="ti ti-sparkles" style="font-size:12px"></i> Free Plan</div>
+  </div>
+
+  <div style="margin-top:16px">
+    <div class="menu-item">
+      <i class="ti ti-ticket"></i>
+      <div class="menu-item-text">My Tickets</div>
+      <span class="badge blue" id="ticket-count-badge">0</span>
+      <i class="ti ti-chevron-right menu-item-arrow"></i>
+    </div>
+    <div class="menu-item">
+      <i class="ti ti-message-chatbot"></i>
+      <div class="menu-item-text">Chat History</div>
+      <i class="ti ti-chevron-right menu-item-arrow"></i>
+    </div>
+    <div class="menu-item">
+      <i class="ti ti-bell"></i>
+      <div class="menu-item-text">Notifications</div>
+      <i class="ti ti-chevron-right menu-item-arrow"></i>
+    </div>
+    <div class="menu-item">
+      <i class="ti ti-language"></i>
+      <div class="menu-item-text">Language</div>
+      <span style="font-size:13px;color:var(--slate)">English</span>
+    </div>
+    <div class="menu-item">
+      <i class="ti ti-shield-check"></i>
+      <div class="menu-item-text">Privacy Policy</div>
+      <i class="ti ti-chevron-right menu-item-arrow"></i>
+    </div>
+    <div class="menu-item">
+      <i class="ti ti-help-circle"></i>
+      <div class="menu-item-text">Help & FAQ</div>
+      <i class="ti ti-chevron-right menu-item-arrow"></i>
+    </div>
+    <div class="menu-item" style="color:var(--danger)">
+      <i class="ti ti-logout" style="color:var(--danger)"></i>
+      <div class="menu-item-text" style="color:var(--danger)">Sign Out</div>
+    </div>
+  </div>
+
+  <div style="text-align:center;padding:24px;color:var(--slate);font-size:12px">
+    TechAssist AI v1.0.0 · Built with ❤️
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <div class="nav-item active" id="nav-home" onclick="switchTab('home')">
+    <i class="ti ti-home"></i><span>Home</span>
+  </div>
+  <div class="nav-item" id="nav-chat" onclick="switchTab('chat')">
+    <i class="ti ti-message-chatbot"></i><span>AI Chat</span>
+  </div>
+  <div class="nav-item" id="nav-guides" onclick="switchTab('guides')">
+    <i class="ti ti-book"></i><span>Guides</span>
+  </div>
+  <div class="nav-item" id="nav-ticket" onclick="switchTab('ticket')">
+    <i class="ti ti-ticket"></i><span>Tickets</span>
+  </div>
+  <div class="nav-item" id="nav-profile" onclick="switchTab('profile')">
+    <i class="ti ti-user"></i><span>Profile</span>
+  </div>
+</nav>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+const SYSTEM_PROMPT = `You are TechAssist AI, an expert support agent for Telegram and WhatsApp technical problems. You help users fix: connecting issues, account bans, OTP problems, SMS fee errors, proxy setup, login issues, and verification problems.
+
+Guidelines:
+- Be concise, friendly, and professional
+- Give numbered step-by-step solutions
+- Keep responses under 160 words
+- Plain text only, no markdown
+- For serious issues mention official support channels
+- End with: "Need more help? Feel free to ask!"`;
+
+let chatHistory = [];
+let isBusy = false;
+let tickets = JSON.parse(localStorage.getItem('ta_tickets') || '[]');
+
+function switchTab(tab) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('screen-' + tab).classList.add('active');
+  document.getElementById('nav-' + tab).classList.add('active');
+  if (tab === 'ticket') renderTickets();
+  if (tab === 'profile') document.getElementById('ticket-count-badge').textContent = tickets.length;
+}
+
+function openChat(msg) {
+  switchTab('chat');
+  document.getElementById('chatInput').value = msg;
+  sendMessage();
+}
+
+function sendChip(msg) {
+  document.getElementById('chatInput').value = msg;
+  sendMessage();
+}
+
+function now() {
+  const d = new Date();
+  return d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0');
+}
+
+function addMessage(role, text) {
+  const empty = document.getElementById('chat-empty');
+  if (empty) empty.remove();
+  const wrap = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = 'msg ' + role;
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.textContent = text;
+  const time = document.createElement('div');
+  time.className = 'msg-time';
+  time.textContent = now();
+  div.appendChild(bubble);
+  div.appendChild(time);
+  wrap.appendChild(div);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+function showTyping() {
+  const empty = document.getElementById('chat-empty');
+  if (empty) empty.remove();
+  const wrap = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.id = 'typing-indicator';
+  div.className = 'msg bot';
+  div.innerHTML = '<div class="bubble"><div class="typing-bubble"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div></div>';
+  wrap.appendChild(div);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing-indicator');
+  if (t) t.remove();
+}
+
+async function sendMessage() {
+  if (isBusy) return;
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  isBusy = true;
+  document.getElementById('sendBtn').disabled = true;
+  addMessage('user', text);
+  chatHistory.push({ role: 'user', content: text });
+  showTyping();
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 400,
+        system: SYSTEM_PROMPT,
+        messages: chatHistory
+      })
+    });
+    const data = await res.json();
+    removeTyping();
+    const reply = data.content?.map(b => b.text || '').join('') || 'Sorry, I could not process that. Please try again.';
+    addMessage('bot', reply);
+    chatHistory.push({ role: 'assistant', content: reply });
+  } catch (e) {
+    removeTyping();
+    addMessage('bot', 'Connection error. Please check your internet and try again.');
+  }
+  isBusy = false;
+  document.getElementById('sendBtn').disabled = false;
+}
+
+function clearChat() {
+  chatHistory = [];
+  const wrap = document.getElementById('messages');
+  wrap.innerHTML = '<div class="empty-state" id="chat-empty"><div class="empty-icon"><i class="ti ti-message-chatbot"></i></div><div class="empty-title">How can I help you?</div><div class="empty-sub">Describe your WhatsApp or Telegram problem and I will solve it instantly.</div></div>';
+  showToast('Chat cleared');
+}
+
+function submitTicket() {
+  const name = document.getElementById('t-name').value.trim();
+  const contact = document.getElementById('t-contact').value.trim();
+  const platform = document.getElementById('t-platform').value;
+  const type = document.getElementById('t-type').value;
+  const priority = document.getElementById('t-priority').value;
+  const desc = document.getElementById('t-desc').value.trim();
+  if (!name || !contact || !platform || !type || !desc) {
+    showToast('Please fill all fields'); return;
+  }
+  const ticket = {
+    id: 'TKT-' + Date.now().toString().slice(-5),
+    name, contact, platform, type, priority, desc,
+    status: 'Open',
+    date: new Date().toLocaleDateString('en-US', { day:'numeric', month:'short', year:'numeric' })
+  };
+  tickets.unshift(ticket);
+  localStorage.setItem('ta_tickets', JSON.stringify(tickets));
+  document.getElementById('t-name').value = '';
+  document.getElementById('t-contact').value = '';
+  document.getElementById('t-platform').value = '';
+  document.getElementById('t-type').value = '';
+  document.getElementById('t-desc').value = '';
+  showToast('Ticket submitted successfully!');
+  setTimeout(() => showTickets(), 1200);
+}
+
+function renderTickets() {
+  const list = document.getElementById('ticket-list');
+  const noT = document.getElementById('no-tickets');
+  list.innerHTML = '';
+  if (tickets.length === 0) { noT.style.display = 'block'; return; }
+  noT.style.display = 'none';
+  tickets.forEach(t => {
+    const div = document.createElement('div');
+    div.className = 'ticket-item';
+    const colorMap = { Open: 'blue', Resolved: 'green', Urgent: 'red' };
+    const c = colorMap[t.priority === 'Urgent' ? 'Urgent' : t.status] || 'blue';
+    div.innerHTML = `
+      <div class="ticket-top">
+        <span class="ticket-id">${t.id}</span>
+        <span class="badge ${c}">${t.status}</span>
+      </div>
+      <div class="ticket-title">${t.type} — ${t.platform}</div>
+      <div class="ticket-sub">${t.date} · ${t.priority} priority</div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function showTickets() {
+  document.getElementById('ticket-form-view').style.display = 'none';
+  document.getElementById('ticket-list-view').style.display = 'block';
+  renderTickets();
+}
+
+function showForm() {
+  document.getElementById('ticket-form-view').style.display = 'block';
+  document.getElementById('ticket-list-view').style.display = 'none';
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>
